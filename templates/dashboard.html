@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Library Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-end mb-4">
+    <div>
+        <h3>Dashboard</h3>
+        <span style="color: var(--text-muted);">Welcome back! Here's a quick overview of your library.</span>
+    </div>
+</div>
+
+<div class="row mb-5 g-4">
+    <div class="col-md-3">
+        <div class="stat-box">
+            <h4>{{ total_books }}</h4>
+            <small>Total Books</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-box">
+            <h4>{{ available }}</h4>
+            <small>Available</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-box">
+            <h4>{{ books_issued }}</h4>
+            <small>Issued</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-box">
+            <h4>{{ total_members }}</h4>
+            <small>Members</small>
+        </div>
+    </div>
+</div>
+
+<h5 class="mb-3">Recent Transactions</h5>
+{% if recent %}
+<div class="table-custom">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Book</th>
+                <th>Member</th>
+                <th>Issued</th>
+                <th>Due</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for txn in recent %}
+            <tr>
+                <td>{{ txn.id }}</td>
+                <td>{{ txn.book.title }}</td>
+                <td>{{ txn.member.name }}</td>
+                <td>{{ txn.issue_date.strftime('%d-%m-%Y') }}</td>
+                <td>{{ txn.due_date.strftime('%d-%m-%Y') }}</td>
+                <td>
+                    {% if txn.status == 'issued' %}
+                        <span class="badge bg-warning text-dark">Issued</span>
+                    {% else %}
+                        <span class="badge bg-success">Returned</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-muted">No transactions yet.</p>
+{% endif %}
+{% endblock %}

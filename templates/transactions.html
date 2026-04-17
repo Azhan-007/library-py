@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Transactions - Library Management System{% endblock %}
+
+{% block content %}
+<h3 class="mb-4">Transactions History</h3>
+
+{% if transactions.items %}
+<div class="table-custom">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Book</th>
+                <th>Member</th>
+                <th>Issued</th>
+                <th>Due</th>
+                <th>Returned</th>
+                <th>Fine</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for txn in transactions.items %}
+            <tr>
+                <td class="text-muted">#{{ txn.id }}</td>
+                <td><strong>{{ txn.book.title }}</strong></td>
+                <td>{{ txn.member.name }}</td>
+                <td>{{ txn.issue_date.strftime('%d-%m-%Y') }}</td>
+                <td>{{ txn.due_date.strftime('%d-%m-%Y') }}</td>
+                <td class="text-muted">{{ txn.return_date.strftime('%d-%m-%Y') if txn.return_date else '-' }}</td>
+                <td class="fw-bold text-danger-custom">{{ '₹' ~ txn.fine|int if txn.fine else '-' }}</td>
+                <td>
+                    {% if txn.status == 'issued' %}
+                        {% if txn.due_date < now %}
+                            <span class="badge bg-danger">Overdue</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Issued</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="badge bg-success">Returned</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if transactions.pages > 1 %}
+<nav>
+    <ul class="pagination pagination-sm justify-content-center">
+        {% if transactions.has_prev %}
+        <li class="page-item"><a class="page-link" href="?page={{ transactions.prev_num }}">Prev</a></li>
+        {% endif %}
+        {% for p in transactions.iter_pages() %}
+            {% if p %}
+            <li class="page-item {% if p == transactions.page %}active{% endif %}">
+                <a class="page-link" href="?page={{ p }}">{{ p }}</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+        {% endfor %}
+        {% if transactions.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ transactions.next_num }}">Next</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<p class="text-muted mt-3">No transactions have been recorded yet.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Search - Library Management System{% endblock %}
+
+{% block content %}
+<h3 class="mb-4">Search Results</h3>
+
+{% if query %}
+    <p class="mb-4">Showing results for "<strong>{{ query }}</strong>"</p>
+
+    {% if results %}
+    <div class="table-custom">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Author</th>
+                    <th>ISBN</th>
+                    <th>Category</th>
+                    <th>Available</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in results %}
+                <tr>
+                    <td><strong>{{ book.title }}</strong></td>
+                    <td>{{ book.author }}</td>
+                    <td class="text-muted">{{ book.isbn or '-' }}</td>
+                    <td><span class="badge badge-category">{{ book.category or '-' }}</span></td>
+                    <td class="{% if book.available > 0 %}text-success-custom fw-bold{% else %}text-danger-custom fw-bold{% endif %}">{{ book.available }} / {{ book.quantity }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="glass-card mt-4 text-center">
+        <h5 class="text-muted mb-0">No books found matching your query.</h5>
+    </div>
+    {% endif %}
+{% else %}
+<p class="text-muted">Use the search bar above to find books across the catalogue.</p>
+{% endif %}
+{% endblock %}
